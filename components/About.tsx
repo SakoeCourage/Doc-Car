@@ -1,7 +1,11 @@
 import React from 'react';
 import { Star, Clock, MoreHorizontal } from 'lucide-react';
 
-export const About: React.FC = () => {
+interface AboutProps {
+  onBookNow?: () => void;
+}
+
+export const About: React.FC<AboutProps> = ({ onBookNow }) => {
   const doctors = [
     {
       name: "Dr. James Wilson",
@@ -81,7 +85,10 @@ export const About: React.FC = () => {
                             </div>
                         </div>
 
-                        <button className="w-full py-4 bg-gray-50 text-gray-900 font-bold rounded-xl group-hover:bg-teal-600 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-2">
+                        <button 
+                            onClick={onBookNow}
+                            className="w-full py-4 bg-gray-50 text-gray-900 font-bold rounded-xl group-hover:bg-teal-600 group-hover:text-white transition-colors duration-300 flex items-center justify-center gap-2"
+                        >
                             Book Appointment
                         </button>
                     </div>

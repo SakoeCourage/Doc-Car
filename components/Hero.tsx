@@ -1,7 +1,11 @@
 import React from 'react';
 import { ArrowRight, Calendar, Phone, ShieldCheck } from 'lucide-react';
 
-export const Hero: React.FC = () => {
+interface HeroProps {
+  onBookNow?: () => void;
+}
+
+export const Hero: React.FC<HeroProps> = ({ onBookNow }) => {
   return (
     <div id="home" className="relative bg-gradient-to-br from-teal-700 to-teal-900 min-h-[90vh] overflow-hidden flex items-center">
       {/* Background Elements */}
@@ -31,11 +35,17 @@ export const Hero: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap gap-4 pt-4">
-            <button className="px-8 py-4 bg-teal-400 text-teal-950 font-bold rounded-full hover:bg-teal-300 transition shadow-lg hover:shadow-teal-400/20 transform hover:-translate-y-1 flex items-center gap-2">
+            <button 
+              onClick={onBookNow}
+              className="px-8 py-4 bg-teal-400 text-teal-950 font-bold rounded-full hover:bg-teal-300 transition shadow-lg hover:shadow-teal-400/20 transform hover:-translate-y-1 flex items-center gap-2"
+            >
               Book Appointment
               <ArrowRight className="w-5 h-5" />
             </button>
-            <button className="px-8 py-4 bg-transparent border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition flex items-center gap-2">
+            <button 
+              onClick={() => document.getElementById('contact')?.scrollIntoView({behavior: 'smooth'})}
+              className="px-8 py-4 bg-transparent border border-white/30 text-white font-semibold rounded-full hover:bg-white/10 transition flex items-center gap-2"
+            >
               <Phone className="w-5 h-5" />
               Contact Support
             </button>
