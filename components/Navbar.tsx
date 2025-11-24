@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { HeartPulse, Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
 
-type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal';
+type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal' | 'doctors';
 
 interface NavbarProps {
   onNavigate: (view: ViewState) => void;
   isAuthenticated: boolean;
   onLogout: () => void;
+  currentView?: ViewState;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onLogout }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onLogout, currentView }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -22,10 +23,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (sectionId: string) => {
-    onNavigate('home');
+  const forceSolid = currentView === 'portal' || currentView === 'booking' || currentView === 'doctors';
+  const showSolid = isScrolled || forceSolid;
+
+  const handleNavClick = (item: string) => {
     setMobileMenuOpen(false);
+    const lowerItem = item.toLowerCase();
+    
+    if (lowerItem === 'doctors') {
+      onNavigate('doctors');
+      return;
+    }
+
+    onNavigate('home');
     setTimeout(() => {
+      const sectionId = lowerItem === 'about' ? 'about' : lowerItem;
       const element = document.getElementById(sectionId);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
@@ -36,14 +48,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
   return (
     <nav 
       className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white shadow-lg py-4' : 'bg-transparent py-6'
+        showSolid ? 'bg-white shadow-lg py-4' : 'bg-transparent py-6'
       }`}
     >
       <div className="container mx-auto px-6 flex justify-between items-center">
         {/* Logo */}
         <button onClick={() => onNavigate('home')} className="flex items-center gap-2 hover:opacity-80 transition">
-          <HeartPulse className={`w-8 h-8 ${isScrolled ? 'text-teal-600' : 'text-white'}`} />
-          <span className={`text-2xl font-bold ${isScrolled ? 'text-teal-800' : 'text-white'}`}>DocCare</span>
+          <HeartPulse className={`w-8 h-8 ${showSolid ? 'text-teal-600' : 'text-white'}`} />
+          <span className={`text-2xl font-bold ${showSolid ? 'text-teal-800' : 'text-white'}`}>DocCare</span>
         </button>
 
         {/* Desktop Links */}
@@ -51,9 +63,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
           {['Home', 'About', 'Services', 'Doctors', 'Contact'].map((item) => (
             <button 
               key={item} 
-              onClick={() => handleNavClick(item.toLowerCase() === 'about' ? 'about' : item.toLowerCase())}
+              onClick={() => handleNavClick(item)}
               className={`text-sm font-medium hover:opacity-80 transition ${
-                isScrolled ? 'text-gray-600' : 'text-white/90'
+                showSolid ? 'text-gray-600' : 'text-white/90'
               }`}
             >
               {item}
@@ -65,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
               <button 
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className={`flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full transition border ${
-                  isScrolled 
+                  showSolid 
                     ? 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100' 
                     : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                 }`}
@@ -104,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
             <button 
               onClick={() => onNavigate('login')}
               className={`px-5 py-2.5 rounded-full font-semibold text-sm transition ${
-               isScrolled 
+               showSolid 
                 ? 'bg-teal-600 text-white hover:bg-teal-700' 
                 : 'bg-white text-teal-800 hover:bg-gray-100'
             }`}>
@@ -119,8 +131,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           {mobileMenuOpen 
-            ? <X className={`w-6 h-6 ${isScrolled ? 'text-gray-800' : 'text-white'}`} /> 
-            : <Menu className={`w-6 h-6 ${isScrolled ? 'text-gray-800' : 'text-white'}`} />
+            ? <X className={`w-6 h-6 ${showSolid ? 'text-gray-800' : 'text-white'}`} /> 
+            : <Menu className={`w-6 h-6 ${showSolid ? 'text-gray-800' : 'text-white'}`} />
           }
         </button>
       </div>
@@ -131,7 +143,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onL
            {['Home', 'About', 'Services', 'Doctors', 'Contact'].map((item) => (
             <button 
               key={item} 
-              onClick={() => handleNavClick(item.toLowerCase() === 'about' ? 'about' : item.toLowerCase())}
+              onClick={() => handleNavClick(item)}
               className="text-left text-gray-600 font-medium py-2 border-b border-gray-50 hover:text-teal-600"
             >
               {item}

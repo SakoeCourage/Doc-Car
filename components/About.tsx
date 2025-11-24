@@ -3,9 +3,10 @@ import { Star, Clock, MoreHorizontal } from 'lucide-react';
 
 interface AboutProps {
   onBookNow?: () => void;
+  onViewAll?: () => void;
 }
 
-export const About: React.FC<AboutProps> = ({ onBookNow }) => {
+export const About: React.FC<AboutProps> = ({ onBookNow, onViewAll }) => {
   const doctors = [
     {
       name: "Dr. James Wilson",
@@ -44,7 +45,10 @@ export const About: React.FC<AboutProps> = ({ onBookNow }) => {
                     Choose from our team of highly qualified medical professionals. Book your slot easily and get the care you deserve.
                 </p>
             </div>
-            <button className="px-6 py-3 border border-gray-200 rounded-full font-semibold hover:bg-gray-50 transition text-gray-600 whitespace-nowrap">
+            <button 
+              onClick={onViewAll}
+              className="px-6 py-3 border border-gray-200 rounded-full font-semibold hover:bg-gray-50 transition text-gray-600 whitespace-nowrap"
+            >
                 View All Doctors
             </button>
         </div>

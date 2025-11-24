@@ -12,8 +12,9 @@ import { Login } from './components/Login';
 import { Signup } from './components/Signup';
 import { AppointmentBooking } from './components/AppointmentBooking';
 import { UserPortal } from './components/UserPortal';
+import { DoctorListing } from './components/DoctorListing';
 
-type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal';
+type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal' | 'doctors';
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>('home');
@@ -37,12 +38,13 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       {/* Views that share the standard Navbar/Footer layout structure */}
-      {(currentView === 'home' || currentView === 'booking') && (
+      {(currentView === 'home' || currentView === 'booking' || currentView === 'doctors') && (
         <>
           <Navbar 
             onNavigate={handleNavigate} 
             isAuthenticated={isAuthenticated}
             onLogout={handleLogout}
+            currentView={currentView}
           />
           <main className="flex-grow">
             {currentView === 'home' && (
@@ -50,13 +52,19 @@ const App: React.FC = () => {
                 <Hero onBookNow={() => handleNavigate('booking')} />
                 <WhyChooseUs />
                 <Services />
-                <About onBookNow={() => handleNavigate('booking')} />
+                <About 
+                  onBookNow={() => handleNavigate('booking')} 
+                  onViewAll={() => handleNavigate('doctors')}
+                />
                 <Testimonials />
                 <Contact />
               </>
             )}
             {currentView === 'booking' && (
               <AppointmentBooking onNavigate={handleNavigate} />
+            )}
+            {currentView === 'doctors' && (
+              <DoctorListing onNavigate={handleNavigate} />
             )}
           </main>
           {currentView === 'home' && <Footer />}
