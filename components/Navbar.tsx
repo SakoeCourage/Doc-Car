@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { HeartPulse, Menu, X } from 'lucide-react';
+import { HeartPulse, Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react';
+
+type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal';
 
 interface NavbarProps {
-  onNavigate: (view: 'home' | 'login' | 'signup' | 'booking') => void;
+  onNavigate: (view: ViewState) => void;
+  isAuthenticated: boolean;
+  onLogout: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onNavigate, isAuthenticated, onLogout }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,7 +25,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
   const handleNavClick = (sectionId: string) => {
     onNavigate('home');
     setMobileMenuOpen(false);
-    // Short timeout to allow state change before scrolling
     setTimeout(() => {
       const element = document.getElementById(sectionId);
       if (element) {
@@ -55,15 +59,58 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
               {item}
             </button>
           ))}
-          <button 
-            onClick={() => onNavigate('login')}
-            className={`px-5 py-2.5 rounded-full font-semibold text-sm transition ${
-             isScrolled 
-              ? 'bg-teal-600 text-white hover:bg-teal-700' 
-              : 'bg-white text-teal-800 hover:bg-gray-100'
-          }`}>
-            Sign In
-          </button>
+          
+          {isAuthenticated ? (
+            <div className="relative">
+              <button 
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                className={`flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full transition border ${
+                  isScrolled 
+                    ? 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100' 
+                    : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                  AJ
+                </div>
+                <span className="text-sm font-semibold">Alex</span>
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute top-full right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 animate-in slide-in-from-top-2 duration-200">
+                  <button 
+                    onClick={() => {
+                      onNavigate('portal');
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                  >
+                    <LayoutDashboard className="w-4 h-4" /> Patient Portal
+                  </button>
+                  <div className="h-px bg-gray-100 my-1"></div>
+                  <button 
+                    onClick={() => {
+                      onLogout();
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" /> Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button 
+              onClick={() => onNavigate('login')}
+              className={`px-5 py-2.5 rounded-full font-semibold text-sm transition ${
+               isScrolled 
+                ? 'bg-teal-600 text-white hover:bg-teal-700' 
+                : 'bg-white text-teal-800 hover:bg-gray-100'
+            }`}>
+              Sign In
+            </button>
+          )}
         </div>
 
         {/* Mobile Toggle */}
@@ -90,15 +137,38 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
               {item}
             </button>
           ))}
-          <button 
-            onClick={() => {
-              onNavigate('login');
-              setMobileMenuOpen(false);
-            }}
-            className="w-full bg-teal-600 text-white py-3 rounded-xl font-bold mt-2"
-          >
-            Sign In
-          </button>
+          {isAuthenticated ? (
+            <>
+              <button 
+                onClick={() => {
+                  onNavigate('portal');
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full bg-teal-50 text-teal-700 py-3 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"
+              >
+                <LayoutDashboard className="w-4 h-4" /> Patient Portal
+              </button>
+              <button 
+                onClick={() => {
+                  onLogout();
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full bg-red-50 text-red-600 py-3 rounded-xl font-bold mt-1 flex items-center justify-center gap-2"
+              >
+                <LogOut className="w-4 h-4" /> Sign Out
+              </button>
+            </>
+          ) : (
+            <button 
+              onClick={() => {
+                onNavigate('login');
+                setMobileMenuOpen(false);
+              }}
+              className="w-full bg-teal-600 text-white py-3 rounded-xl font-bold mt-2"
+            >
+              Sign In
+            </button>
+          )}
         </div>
       )}
     </nav>

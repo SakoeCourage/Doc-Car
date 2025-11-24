@@ -11,39 +11,64 @@ import { AIChat } from './components/AIChat';
 import { Login } from './components/Login';
 import { Signup } from './components/Signup';
 import { AppointmentBooking } from './components/AppointmentBooking';
+import { UserPortal } from './components/UserPortal';
 
-type ViewState = 'home' | 'login' | 'signup' | 'booking';
+type ViewState = 'home' | 'login' | 'signup' | 'booking' | 'portal';
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>('home');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const handleNavigate = (view: ViewState) => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     setCurrentView(view);
   };
 
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    handleNavigate('portal'); // Redirect to portal on login
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    handleNavigate('home');
+  };
+
   return (
     <div className="min-h-screen flex flex-col font-sans">
-      {currentView === 'home' && (
+      {/* Views that share the standard Navbar/Footer layout structure */}
+      {(currentView === 'home' || currentView === 'booking') && (
         <>
-          <Navbar onNavigate={handleNavigate} />
+          <Navbar 
+            onNavigate={handleNavigate} 
+            isAuthenticated={isAuthenticated}
+            onLogout={handleLogout}
+          />
           <main className="flex-grow">
-            <Hero onBookNow={() => handleNavigate('booking')} />
-            <WhyChooseUs />
-            <Services />
-            <About onBookNow={() => handleNavigate('booking')} />
-            <Testimonials />
-            <Contact />
+            {currentView === 'home' && (
+              <>
+                <Hero onBookNow={() => handleNavigate('booking')} />
+                <WhyChooseUs />
+                <Services />
+                <About onBookNow={() => handleNavigate('booking')} />
+                <Testimonials />
+                <Contact />
+              </>
+            )}
+            {currentView === 'booking' && (
+              <AppointmentBooking onNavigate={handleNavigate} />
+            )}
           </main>
-          <Footer />
-          <AIChat />
+          {currentView === 'home' && <Footer />}
+          {currentView === 'home' && <AIChat />}
         </>
       )}
 
+      {/* Full screen auth views */}
       {currentView === 'login' && (
         <Login 
           onNavigate={handleNavigate} 
-          onLoginSuccess={() => handleNavigate('home')} 
+          onLoginSuccess={handleLoginSuccess} 
         />
       )}
 
@@ -54,8 +79,17 @@ const App: React.FC = () => {
         />
       )}
 
-      {currentView === 'booking' && (
-        <AppointmentBooking onNavigate={handleNavigate} />
+      {/* Portal View (Has its own sidebar navigation) */}
+      {currentView === 'portal' && (
+        isAuthenticated ? (
+          <UserPortal onLogout={handleLogout} />
+        ) : (
+          // Fallback if trying to access portal without auth
+          <Login 
+            onNavigate={handleNavigate} 
+            onLoginSuccess={handleLoginSuccess} 
+          />
+        )
       )}
     </div>
   );
